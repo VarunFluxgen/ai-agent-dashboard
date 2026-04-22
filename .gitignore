@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*.so
+.env
+venv/
+env/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+*.log
+
+# Node.js
+node_modules/
+npm-debug.log*
+dist/
+.cache/
+coverage/
+
+# Environment
+.env
+.env.local
+*.env
+
+# IDEs
+.vscode/
+.idea/
+.DS_Store
+
+# Secrets
+*.pem
+*.key
+credentials.json
