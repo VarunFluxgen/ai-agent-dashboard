@@ -4,8 +4,8 @@ Lists available specialized agents and their capabilities.
 """
 import logging
 from flask import Blueprint, jsonify
-from app.config.agent_registry import AgentRegistry
-from app.config.skill_config import SKILL_METADATA
+from backend.app.config.agent_registry import AgentRegistry
+from backend.app.config.skill_config import SKILL_METADATA
 
 logger = logging.getLogger(__name__)
 

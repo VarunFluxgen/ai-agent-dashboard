@@ -4,13 +4,38 @@ Aggregates data from AquaGen API and provides AI-powered insights.
 """
 import logging
 from datetime import datetime, timedelta
-from flask import Blueprint, jsonify, session
-from app.tools.aquagen_api_client import get_aquagen_client
-from app.config.agent_registry import AgentRegistry
+from flask import Blueprint, jsonify, request
+from backend.app.tools.aquagen_api_client import get_aquagen_client
+from backend.app.config.agent_registry import AgentRegistry
+from backend.app.session_manager import get_session_manager
 
 logger = logging.getLogger(__name__)
 
 insights_bp = Blueprint('insights', __name__)
+
+
+def _get_session_from_request():
+    """
+    Extract session from X-Session-ID header or session_id query param.
+    Returns (session_dict, error_response) — one will be None.
+    """
+    session_id = (
+        request.headers.get('X-Session-ID') or
+        request.args.get('session_id') or
+        ''
+    )
+    if not session_id:
+        return None, (jsonify({"error": "Unauthorized — session_id required"}), 401)
+
+    session_manager = get_session_manager()
+    session = session_manager.load_session(session_id)
+    if not session:
+        return None, (jsonify({"error": "Unauthorized — session not found"}), 401)
+
+    if session_manager.is_token_expired(session):
+        return None, (jsonify({"error": "Session expired — please login again"}), 401)
+
+    return session, None
 
 
 @insights_bp.route('/insights', methods=['GET'])
@@ -27,14 +52,12 @@ def get_insights():
         - System health indicators
     """
     try:
-        # Check authentication
-        user = session.get('user')
-        if not user:
-            return jsonify({"error": "Unauthorized"}), 401
+        # Check authentication via session_id
+        user_session, err = _get_session_from_request()
+        if err:
+            return err
 
-        access_token = user.get('access_token')
-        if not access_token:
-            return jsonify({"error": "Missing access token"}), 401
+        access_token = user_session['tokens']['accessToken']
 
         # Initialize AquaGen API client
         client = get_aquagen_client(access_token=access_token)
@@ -163,12 +186,10 @@ def get_ai_analysis():
         AI-generated analysis and recommendations
     """
     try:
-        from flask import request
-
-        # Check authentication
-        user = session.get('user')
-        if not user:
-            return jsonify({"error": "Unauthorized"}), 401
+        # Check authentication via session_id
+        user_session, err = _get_session_from_request()
+        if err:
+            return err
 
         data = request.get_json()
         query = data.get('query', 'Provide an analysis of the current system insights')
@@ -181,7 +202,7 @@ def get_ai_analysis():
             return jsonify({"error": "AI agent not available"}), 503
 
         # Prepare context with access token
-        access_token = user.get('access_token')
+        access_token = user_session['tokens']['accessToken']
         enhanced_query = f"{query}\n\nAccess token: {access_token}"
 
         # Get AI analysis

@@ -85,7 +85,6 @@ class InsightsService {
         `${API_BASE_URL}/api/insights`,
         {
           headers: authService.getAuthHeader(),
-          withCredentials: true,
         }
       );
       return response.data.data;
@@ -107,7 +106,6 @@ class InsightsService {
             ...authService.getAuthHeader(),
             'Content-Type': 'application/json',
           },
-          withCredentials: true,
         }
       );
       return response.data.analysis;

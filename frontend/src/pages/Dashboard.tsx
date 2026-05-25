@@ -1,5 +1,5 @@
 import React from 'react';
-import { Box, AppBar, Toolbar, Typography, Button, Container } from '@mui/material';
+import { Box, AppBar, Toolbar, Typography, Button } from '@mui/material';
 import { Logout as LogoutIcon, Insights as InsightsIcon } from '@mui/icons-material';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
@@ -9,14 +9,6 @@ const Dashboard: React.FC = () => {
   const { logout } = useAuth();
   const navigate = useNavigate();
 
-  const handleLogout = () => {
-    logout();
-  };
-
-  const handleInsights = () => {
-    navigate('/insights');
-  };
-
   return (
     <Box sx={{ minHeight: '100vh', bgcolor: 'background.default' }}>
       <AppBar position="static" elevation={1}>
@@ -24,19 +16,10 @@ const Dashboard: React.FC = () => {
           <Typography variant="h6" component="div" sx={{ flexGrow: 1, fontWeight: 600 }}>
             Aquagen AI Dashboard
           </Typography>
-          <Button
-            color="inherit"
-            startIcon={<InsightsIcon />}
-            onClick={handleInsights}
-            sx={{ mr: 1 }}
-          >
+          <Button color="inherit" startIcon={<InsightsIcon />} onClick={() => navigate('/insights')} sx={{ mr: 1 }}>
             Insights
           </Button>
-          <Button
-            color="inherit"
-            startIcon={<LogoutIcon />}
-            onClick={handleLogout}
-          >
+          <Button color="inherit" startIcon={<LogoutIcon />} onClick={logout}>
             Logout
           </Button>
         </Toolbar>

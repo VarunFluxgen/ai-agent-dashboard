@@ -5,11 +5,24 @@ import threading
 from typing import Dict, List, Optional, Union
 
 from langchain_fireworks import ChatFireworks
-from langchain_openai import ChatOpenAI
-from langchain_anthropic import ChatAnthropic
-from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_core.outputs import ChatResult
 from langchain_core.messages import AIMessage
+
+# These providers are optional — only imported when actually used
+try:
+    from langchain_openai import ChatOpenAI
+except ImportError:
+    ChatOpenAI = None  # type: ignore
+
+try:
+    from langchain_anthropic import ChatAnthropic
+except ImportError:
+    ChatAnthropic = None  # type: ignore
+
+try:
+    from langchain_google_genai import ChatGoogleGenerativeAI
+except ImportError:
+    ChatGoogleGenerativeAI = None  # type: ignore
 
 from fireworks.client.chat_completion import ChatCompletion
 from fireworks.client.api_client import FireworksClient
@@ -84,25 +97,29 @@ class TracedChatFireworks(ChatFireworks):
         return result
 
 
-class TracedChatOpenAI(ChatOpenAI):
+if ChatOpenAI is not None:
+    class TracedChatOpenAI(ChatOpenAI):
+        def __init__(self, *args, agent_type: str = "default", **kwargs):
+            super().__init__(*args, **kwargs)
+            self._agent_type = agent_type
+else:
+    TracedChatOpenAI = None  # type: ignore
 
-    def __init__(self, *args, agent_type: str = "default", **kwargs):
-        super().__init__(*args, **kwargs)
-        self._agent_type = agent_type
+if ChatAnthropic is not None:
+    class TracedChatAnthropic(ChatAnthropic):
+        def __init__(self, *args, agent_type: str = "default", **kwargs):
+            super().__init__(*args, **kwargs)
+            self._agent_type = agent_type
+else:
+    TracedChatAnthropic = None  # type: ignore
 
-
-class TracedChatAnthropic(ChatAnthropic):
-
-    def __init__(self, *args, agent_type: str = "default", **kwargs):
-        super().__init__(*args, **kwargs)
-        self._agent_type = agent_type
-
-
-class TracedChatGoogleGenerativeAI(ChatGoogleGenerativeAI):
-
-    def __init__(self, *args, agent_type: str = "default", **kwargs):
-        super().__init__(*args, **kwargs)
-        self._agent_type = agent_type
+if ChatGoogleGenerativeAI is not None:
+    class TracedChatGoogleGenerativeAI(ChatGoogleGenerativeAI):
+        def __init__(self, *args, agent_type: str = "default", **kwargs):
+            super().__init__(*args, **kwargs)
+            self._agent_type = agent_type
+else:
+    TracedChatGoogleGenerativeAI = None  # type: ignore
 
 
 class ModelFactory:
@@ -225,7 +242,9 @@ class ModelFactory:
 
     @classmethod
     def _create_openai_llm(cls, model_id: str, temperature: float, max_tokens: int,
-                           agent_type: str = "default", **kwargs) -> TracedChatOpenAI:
+                           agent_type: str = "default", **kwargs):
+        if TracedChatOpenAI is None:
+            raise ImportError("langchain_openai is not installed. Run: pip install langchain-openai")
         config = {
             "api_key": os.getenv('OPENAI_API_KEY'),
             "model": model_id,
@@ -240,6 +259,8 @@ class ModelFactory:
     @classmethod
     def _create_anthropic_llm(cls, model_id: str, temperature: float, max_tokens: int,
                               agent_type: str = "default", **kwargs) -> TracedChatAnthropic:
+        if TracedChatAnthropic is None:
+            raise ImportError("langchain_anthropic is not installed. Run: pip install langchain-anthropic")
         base_url = os.getenv('AZURE_ANTHROPIC_BASE_URL')
         api_key = os.getenv('AZURE_ANTHROPIC_API_KEY')
 
@@ -267,6 +288,8 @@ class ModelFactory:
     @classmethod
     def _create_google_llm(cls, model_id: str, temperature: float, max_tokens: int,
                            agent_type: str = "default", **kwargs) -> TracedChatGoogleGenerativeAI:
+        if TracedChatGoogleGenerativeAI is None:
+            raise ImportError("langchain_google_genai is not installed. Run: pip install langchain-google-genai")
         api_key = os.getenv('GOOGLE_API_KEY')
         if not api_key:
             raise ValueError("GOOGLE_API_KEY environment variable is not set")

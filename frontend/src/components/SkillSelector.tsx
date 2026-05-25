@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { skillsService } from '../services/skillsService';
 import { Skill } from '../types/skill';
 import SkillCard from './SkillCard';
+import LandingPageCard from './LandingPageCard';
 
 const SkillSelector: React.FC = () => {
   const navigate = useNavigate();
@@ -70,6 +71,11 @@ const SkillSelector: React.FC = () => {
       </Box>
 
       <Grid container spacing={3}>
+        {/* Live Summary card — always first */}
+        <Grid item xs={12} sm={6} md={4} lg={3}>
+          <LandingPageCard />
+        </Grid>
+
         {skills.map((skill) => (
           <Grid item xs={12} sm={6} md={4} lg={3} key={skill.id}>
             <SkillCard skill={skill} onClick={handleSkillClick} />

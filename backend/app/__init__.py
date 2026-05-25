@@ -20,27 +20,31 @@ def create_app():
     app = Flask(__name__)
     app.config['SECRET_KEY'] = os.getenv('SECRET_KEY', 'dev-secret-key')
     app.config['DEBUG'] = os.getenv('DEBUG', 'false').lower() == 'true'
+    app.config['SESSION_COOKIE_SAMESITE'] = 'None'  # Allow cross-origin cookie
+    app.config['SESSION_COOKIE_SECURE'] = False       # Allow HTTP (localhost)
 
     CORS(app, resources={
         r"/api/*": {
             "origins": ["http://localhost:5173", "http://localhost:3000"],
             "methods": ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-            "allow_headers": ["Content-Type", "Authorization"],
+            "allow_headers": ["Content-Type", "Authorization", "X-Session-ID"],
             "supports_credentials": True
         }
     })
 
-    from app.api.health import health_bp
-    from app.api.auth import auth_bp
-    from app.api.chat import chat_bp
-    from app.api.skills import skills_bp
-    from app.api.insights import insights_bp
+    from backend.app.api.health import health_bp
+    from backend.app.api.auth import auth_bp
+    from backend.app.api.chat import chat_bp
+    from backend.app.api.skills import skills_bp
+    from backend.app.api.insights import insights_bp
+    from backend.app.api.landing_page import landing_page_bp
 
     app.register_blueprint(health_bp, url_prefix='/api')
     app.register_blueprint(auth_bp, url_prefix='/api/auth')
     app.register_blueprint(chat_bp, url_prefix='/api')
     app.register_blueprint(skills_bp, url_prefix='/api')
     app.register_blueprint(insights_bp, url_prefix='/api')
+    app.register_blueprint(landing_page_bp, url_prefix='/api')
 
     logger.info("Flask application initialized")
     return app

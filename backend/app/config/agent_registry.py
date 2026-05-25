@@ -4,7 +4,7 @@ Manages all 8 specialized agents with skill-based routing.
 """
 import logging
 from typing import Dict, Optional
-from app.config.skill_config import SKILL_METADATA
+from backend.app.config.skill_config import SKILL_METADATA
 
 logger = logging.getLogger(__name__)
 
@@ -67,7 +67,7 @@ class AgentRegistry:
         # Import agent dynamically
         try:
             if agent_class_name == "DashboardAgent":
-                from app.agents.dashboard_agent import DashboardAgent
+                from backend.app.agents.dashboard_agent import DashboardAgent
                 return DashboardAgent()
             elif agent_class_name == "WaterFlowAgent":
                 from app.agents.water_flow_agent import WaterFlowAgent

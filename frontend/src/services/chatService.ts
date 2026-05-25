@@ -125,7 +125,7 @@ class ChatService {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`,
+          'X-Session-ID': token,
         },
         body: JSON.stringify({
           message,
@@ -156,7 +156,7 @@ class ChatService {
 
       const response = await fetch(url.toString(), {
         headers: {
-          'Authorization': `Bearer ${token}`,
+          'X-Session-ID': token,
         },
       });
 
